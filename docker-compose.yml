@@ -12,5 +12,19 @@ services:
       interval: 5s
       retries: 10
 
+  airflow:
+    build: .
+    command: standalone
+    environment:
+      DATABASE_URL: postgresql://postgres:dev@postgres:5432/postgres
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - .:/opt/airflow/project:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+
 volumes:
   pgdata:

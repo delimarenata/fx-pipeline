@@ -21,12 +21,15 @@ ON CONFLICT (rate_date, base, currency)
 DO UPDATE SET rate = EXCLUDED.rate
 """
 
-
-def load_rates(data):
-    rows = [
+def to_rows(data):
+    return [
         (data["date"], data["base"], currency, rate)
         for currency, rate in data["rates"].items()
     ]
+
+def load_rates(data):
+    rows = to_rows(data)
+
     with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
         with conn.cursor() as cur:
             cur.execute(CREATE_TABLE)

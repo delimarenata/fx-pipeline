@@ -1,2 +1,71 @@
 # fx-pipeline
-Daily pipeline that loads ECB exchange rates into PostgreSQL using Python.
+
+A small Python pipeline that loads ECB exchange rates into PostgreSQL.
+
+```
+Frankfurter API  ->  Python (extract.py, load.py)  ->  PostgreSQL (rates table)
+```
+
+## What it does
+
+- Fetches the latest published rates (base: EUR) from the [Frankfurter API](https://frankfurter.dev).
+- Creates the `rates` table if it does not exist.
+- Upserts on `(rate_date, base, currency)`, so reruns do not create duplicates.
+
+## Requirements
+
+- Python 3
+- Docker
+
+## How to run
+
+Start PostgreSQL (local development password only):
+
+```bash
+docker run --name fx-postgres -e POSTGRES_PASSWORD=dev -p 5433:5432 -d postgres:17
+```
+
+Install the dependencies:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+Load the rates:
+
+```bash
+export DATABASE_URL="postgresql://postgres:dev@localhost:5433/postgres"
+python load.py
+```
+
+Check the result:
+
+```sql
+SELECT rate_date, COUNT(*) FROM rates GROUP BY rate_date;
+```
+
+## Design decisions
+
+- **Composite primary key:** one rate per date, base and currency.
+- **Upsert:** running the load again updates existing rows instead of failing or duplicating them.
+- **Connection string in an environment variable:** the database can change without changing the code.
+- \*\*No scheduling or retries yet
+
+## Current limitations
+
+- Loads only the latest rates, with no historical backfill.
+
+## Tests
+
+```bash
+pip install -r requirements-dev.txt
+python -m pytest
+```
+
+## Roadmap
+
+- **v1.0:** API to PostgreSQL with an idempotent load, plus tests
+- **v2.0:** historical data, orchestration with Airflow, data quality checks
+- **v3.0:** Azure (managed PostgreSQL and Data Factory)

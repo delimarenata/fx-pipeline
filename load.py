@@ -1,5 +1,4 @@
 import os
-
 import psycopg
 
 from extract import fetch_rates
@@ -23,13 +22,14 @@ DO UPDATE SET rate = EXCLUDED.rate
 
 def to_rows(data):
     return [
-        (data["date"], data["base"], currency, rate)
-        for currency, rate in data["rates"].items()
+        (r["date"], r["base"], r["quote"], r["rate"])
+        for r in data
+        if r["quote"] != r["base"]
     ]
+
 
 def load_rates(data):
     rows = to_rows(data)
-
     with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
         with conn.cursor() as cur:
             cur.execute(CREATE_TABLE)

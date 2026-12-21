@@ -23,6 +23,8 @@ Frankfurter API  ->  Python (extract.py, load.py)  ->  PostgreSQL (rates table)
 
 Start PostgreSQL (local development password only):
 
+docker-compose up -d --wait # or: docker compose up -d --wait
+
 ```bash
 docker run --name fx-postgres -e POSTGRES_PASSWORD=dev -p 5433:5432 -d postgres:17
 ```

@@ -16,6 +16,8 @@ Frankfurter API  ->  Python (extract.py, load.py)  ->  PostgreSQL (rates table)
 
 - Python 3
 - Docker
+- Postgress or Sql
+- Dbeaver (optional)
 
 ## How to run
 
@@ -36,8 +38,15 @@ pip install -r requirements.txt
 Load the rates:
 
 ```bash
-export DATABASE_URL="postgresql://postgres:dev@localhost:5433/postgres"
+echo 'export DATABASE_URL="postgresql://postgres:dev@localhost:5433/postgres"' > .env
+```
+
+Load it in every new terminal, then run the pipeline and the data checks:
+
+```bash
+source .env
 python load.py
+python checks.py
 ```
 
 Check the result:
@@ -45,6 +54,12 @@ Check the result:
 ```sql
 SELECT rate_date, COUNT(*) FROM rates GROUP BY rate_date;
 ```
+
+## Data quality checks
+
+`checks.py` verifies that the table is not empty, rates are positive,
+there are no weekend dates or base-to-base rows, and every date has all currencies.
+It exits with code 1 if any check fails.
 
 ## Design decisions
 
@@ -56,6 +71,7 @@ SELECT rate_date, COUNT(*) FROM rates GROUP BY rate_date;
 ## Current limitations
 
 - Loads only the latest rates, with no historical backfill.
+- The start date is fixed in the code. No scheduling or retries yet.
 
 ## Tests
 

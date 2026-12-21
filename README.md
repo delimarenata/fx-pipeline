@@ -1,4 +1,6 @@
-# fx-pipeline
+# Frankfurter API -> load.py -> PostgreSQL -> checks.py
+
+                   (orchestrated by Airflow, in Docker Compose)
 
 A small Python pipeline that loads ECB exchange rates into PostgreSQL.
 
@@ -57,6 +59,14 @@ Check the result:
 SELECT rate_date, COUNT(*) FROM rates GROUP BY rate_date;
 ```
 
+## Orchestration
+
+Run `docker-compose up -d --build` and open http://localhost:8080.
+The `admin` password is shown in `docker-compose logs airflow`.
+
+The `fx_pipeline` DAG runs `load` and then `check` on weekdays at 17:00 UTC,
+with 2 retries. Airflow runs in standalone mode, for local development only.
+
 ## Data quality checks
 
 `checks.py` verifies that the table is not empty, rates are positive,
@@ -74,6 +84,7 @@ It exits with code 1 if any check fails.
 
 - Loads only the latest rates, with no historical backfill.
 - The start date is fixed in the code. No scheduling or retries yet.
+- The start date is fixed in the code. Scheduling only works while the local containers are running.
 
 ## Tests
 

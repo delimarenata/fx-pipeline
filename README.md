@@ -83,8 +83,7 @@ It exits with code 1 if any check fails.
 ## Current limitations
 
 - Loads only the latest rates, with no historical backfill.
-- The start date is fixed in the code. No scheduling or retries yet.
-- The start date is fixed in the code. Scheduling only works while the local containers are running.
+- Incremental load with a 3-day overlap
 
 ## Tests
 

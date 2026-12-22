@@ -10,7 +10,17 @@ with DAG(
     catchup=False,
     default_args={"retries": 2, "retry_delay": timedelta(minutes=5)},
 ) as dag:
-    load = BashOperator(task_id="load", bash_command="python /opt/airflow/project/load.py")
-    check = BashOperator(task_id="check", bash_command="python /opt/airflow/project/checks.py")
+    load = BashOperator(
+        task_id="load",
+        bash_command="python /opt/airflow/project/load.py",
+    )
+    build_model = BashOperator(
+        task_id="build_model",
+        bash_command="python /opt/airflow/project/build_model.py",
+    )
+    check = BashOperator(
+        task_id="check",
+        bash_command="python /opt/airflow/project/checks.py",
+    )
 
-    load >> check
+    load >> build_model >> check

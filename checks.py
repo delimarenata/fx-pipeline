@@ -20,6 +20,8 @@ CHECKS = {
             HAVING COUNT(*) < (SELECT COUNT(DISTINCT currency) FROM rates)
         ) AS incomplete
     """,
+    "fact table matches raw rates":
+        "SELECT ABS((SELECT COUNT(*) FROM rates) - (SELECT COUNT(*) FROM fact_rates))",
 }
 
 

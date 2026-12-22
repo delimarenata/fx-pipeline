@@ -116,3 +116,7 @@ The unit tests cover the row transformation and the start-date logic. The data c
 - **v2.0:** Airflow orchestration with Docker Compose
 - **Unreleased:** incremental load and star schema
 - **Planned:** star schema as an Airflow task, GitHub Actions CI, architecture diagram
+
+## License
+
+All rights reserved. This repository is a portfolio sample: you may read it and run it locally, but not reuse it without permission. See `LICENSE`.
